@@ -1,0 +1,179 @@
+name: Render Historias em Codigo
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: "Story folder relative to repo root"
+        required: true
+        default: "stories/eiffel-scam"
+      mode:
+        description: "prova | rascunho | final"
+        required: true
+        default: "prova"
+      prova_frames:
+        description: "Frames for prova mode (e.g. A:52 B:150 C:332)"
+        required: false
+        default: "A:52 B:152 C:332 D:426 E:498 F:560 G:638 H:750"
+      raios:
+        description: "Optional ray multiplier for final mode (0 = default 4)"
+        required: false
+        default: "0"
+
+jobs:
+  # Fast proof contact sheet + camera check + audio mix preview
+  prova:
+    if: inputs.mode == 'prova'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install g++ and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+      - name: Verify engine and measure camera
+        run: |
+          chmod +x engine/historia.sh
+          engine/historia.sh verificar
+          engine/historia.sh medir "${{ inputs.story }}"
+      - name: Render proof frames
+        run: |
+          engine/historia.sh prova "${{ inputs.story }}" ${{ inputs.prova_frames }}
+      - name: Upload proof artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prova-${{ github.run_number }}
+          path: |
+            ${{ inputs.story }}/prova.jpg
+            ${{ inputs.story }}/_obra/erro.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Discover scenes declared in plano.hpp and build audio mix once
+  prepare:
+    if: inputs.mode != 'prova'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      scenes: ${{ steps.list.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install g++ and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+      - id: list
+        name: Detect scenes in plano.hpp
+        run: |
+          python3 - <<'PY'
+          import json, os, re, pathlib
+          txt = pathlib.Path("${{ inputs.story }}/plano.hpp").read_text(encoding="utf-8")
+          scenes = re.findall(r'\.nome\s*=\s*"([^"]+)"', txt)
+          print("Detected scenes:", scenes)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"scenes={json.dumps(scenes)}\n")
+          PY
+      - name: Check camera & synthesize audio mix
+        run: |
+          chmod +x engine/historia.sh
+          engine/historia.sh medir "${{ inputs.story }}"
+          engine/historia.sh som "${{ inputs.story }}"
+      - name: Upload audio mix
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ github.run_number }}
+          path: ${{ inputs.story }}/som/mix.wav
+          retention-days: 7
+
+  # Parallel per-scene rendering across separate GitHub Actions runners!
+  render-scene:
+    needs: prepare
+    if: inputs.mode != 'prova'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: ${{ fromJson(needs.prepare.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install g++ and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+      - name: Render scene ${{ matrix.scene }} (${{ inputs.mode }})
+        env:
+          ONLY_SCENE: ${{ matrix.scene }}
+        run: |
+          chmod +x engine/historia.sh
+          if [ "${{ inputs.mode }}" = "final" ] && [ "${{ inputs.raios }}" != "0" ]; then
+            engine/historia.sh final "${{ inputs.story }}" --raios "${{ inputs.raios }}"
+          else
+            engine/historia.sh "${{ inputs.mode }}" "${{ inputs.story }}"
+          fi
+      - name: Upload scene ${{ matrix.scene }} frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.scene }}-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}/${{ matrix.scene }}/**
+          retention-days: 7
+
+  # Assemble all parallel scene frames + audio + captions into final MP4 + contact sheet
+  assemble:
+    needs: [prepare, render-scene]
+    if: inputs.mode != 'prova'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install g++ and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+      - name: Download audio mix
+        uses: actions/download-artifact@v4
+        with:
+          name: audio-${{ github.run_number }}
+          path: ${{ inputs.story }}/som
+      - name: Download all rendered scene frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}
+          merge-multiple: false
+      - name: Organize downloaded frame folders
+        run: |
+          set -e
+          BASE="${{ inputs.story }}/_obra/${{ inputs.mode }}"
+          for d in "$BASE"/frames-*; do
+            [ -d "$d" ] || continue
+            name=$(basename "$d" | sed -E 's/^frames-(.+)-[0-9]+$/\1/')
+            mkdir -p "$BASE/$name"
+            mv "$d"/* "$BASE/$name"/
+            rm -rf "$d"
+          done
+          ls -la "$BASE"
+      - name: Assemble MP4 and contact sheet
+        env:
+          ONLY_SCENE: ASSEMBLE
+        run: |
+          chmod +x engine/historia.sh
+          if [ "${{ inputs.mode }}" = "final" ] && [ "${{ inputs.raios }}" != "0" ]; then
+            engine/historia.sh final "${{ inputs.story }}" --raios "${{ inputs.raios }}"
+          else
+            engine/historia.sh "${{ inputs.mode }}" "${{ inputs.story }}"
+          fi
+          VIDEO=$(ls "${{ inputs.story }}"/*.mp4 | head -n 1)
+          echo "Built: $VIDEO"
+          ffmpeg -y -loglevel error -i "$VIDEO" -vf "fps=0.5,scale=270:480,tile=4x4" -frames:v 1 "${{ inputs.story }}/sheet.jpg"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$VIDEO"
+      - name: Upload final video & sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.mode }}-${{ github.run_number }}
+          path: |
+            ${{ inputs.story }}/*.mp4
+            ${{ inputs.story }}/sheet.jpg
+            ${{ inputs.story }}/som/mix.wav
+          retention-days: 14
