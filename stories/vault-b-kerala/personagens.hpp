@@ -108,6 +108,9 @@ inline void cena_G(Quadro& Q, int q) {
   pinta(Q, q, insp, guarda);
   exclama(Q, q, {-.78, .95, 2.25}, 1028, "!", "#FFD23E", 1.25, 34);
   exclama(Q, q, {.82, 1.02, 2.25}, 1030, "!", "#FFD23E", 1.25, 34);
+  Q.estrela(380, 1080, 88, "#FFF8D0", .55 + .30 * std::sin(q * .40), q * 1.4, 4, .012);
+  Q.estrela(740, 1020, 96, "#FFF8D0", .50 + .30 * std::cos(q * .35), -q * 1.2, 4, .012);
+  Q.estrela(540, 1180, 74, "#FFEFA8", .48 + .25 * std::sin(q * .50), q * 1.6, 4, .012);
   titulo(Q, q, 1018, 1082, "VAULT A", V3(.0, 1.0, 2.78), 144, "#FFD23E");
 }
 
@@ -128,9 +131,11 @@ inline void cena_H(Quadro& Q, int q) {
   pinta(Q, q, auditor, insp);
   moedas(Q, q, 1110, V3(-1.45, 1.8, .65), V3(-.3, 1.6, 1.45), 14, 4, 26, .68, .068, 1);
   moedas(Q, q, 1190, V3(1.45, 1.8, .65), V3(.3, 1.6, 1.45), 14, 4, 26, .68, .068, 2);
-  Q.estrela(540, 560, 145, "#FFF4B0", .55 + .25 * std::sin(q * .35), q * 1.5, 4);
-  Q.estrela(240, 740, 95, "#FFE880", .45 + .25 * std::cos(q * .4), -q * 1.2, 4);
-  Q.estrela(840, 720, 95, "#FFE880", .45 + .25 * std::sin(q * .45), q * 1.1, 4);
+  Q.estrela(540, 560, 155, "#FFF9D8", .75 + .25 * std::sin(q * .35), q * 1.5, 4, .012);
+  Q.estrela(240, 780, 105, "#FFF4C0", .60 + .25 * std::cos(q * .4), -q * 1.2, 4, .012);
+  Q.estrela(840, 760, 105, "#FFF4C0", .60 + .25 * std::sin(q * .45), q * 1.1, 4, .012);
+  Q.estrela(430, 1060, 88, "#FFF8D0", .55 + .30 * std::sin(q * .55), q * 1.3, 4, .012);
+  Q.estrela(690, 1120, 82, "#FFF8D0", .50 + .30 * std::cos(q * .50), -q * 1.4, 4, .012);
   titulo(Q, q, 1105, 1210, "GOLD!", V3(.0, 1.4, 3.05), 152, "#FFD23E");
 }
 

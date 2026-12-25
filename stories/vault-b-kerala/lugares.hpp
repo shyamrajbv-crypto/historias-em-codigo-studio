@@ -41,12 +41,22 @@ inline Tinta TELHA_KERALA() {
 }
 inline Tinta OURO_TEMPLO() {
   return uma_vez("ouro_tmp", [] {
-    return mat("#FFD044", {.rug = .20, .met = .82, .emi = .22, .esp = .98});
+    return mat("#E8A824", {.rug = .08, .met = .96, .emi = 0, .esp = 1.0, .classe = LISA});
+  });
+}
+inline Tinta OURO_CLARO() {
+  return uma_vez("ouro_claro", [] {
+    return mat("#F6C038", {.rug = .06, .met = .98, .emi = 0, .esp = 1.0, .classe = LISA});
+  });
+}
+inline Tinta OURO_ESCURO() {
+  return uma_vez("ouro_esc", [] {
+    return mat("#B87616", {.rug = .16, .met = .94, .emi = 0, .esp = 1.0, .classe = LISA});
   });
 }
 inline Tinta LATAO_LAMP() {
   return uma_vez("latao_k", [] {
-    return mat("#E6B03A", {.rug = .24, .met = .78, .esp = .90});
+    return mat("#DEA02A", {.rug = .10, .met = .92, .emi = 0, .esp = 1.0, .classe = LISA});
   });
 }
 inline Tinta TEAK_KERALA() {
@@ -527,20 +537,20 @@ inline void pilha_lingotes(Mundo& m, V3 p, int camadas = 4, double rot = 0, doub
 
 inline void monte_ouro(Mundo& m, V3 p, double r = 1.15, double h = .95, int seed = 1) {
   Sorte g(uint64_t(seed) + 331);
-  auto ou = OURO_TEMPLO();
-  auto ou2 = uma_vez("ouro_quente", [] { return mat("#F4B228", {.rug = .26, .met = .78, .emi = .16, .esp = .92}); });
-  // Base sculpted glittering coin mound
-  m.torno({{r * 1.05, 0}, {r * .95, h * .24}, {r * .72, h * .58}, {r * .38, h * .86}, {.05, h}}, p, ou2, {.n = 24});
-  // Clusters of faceted gold coins, goblets, rings & gems studded over the mound
+  auto ou = OURO_CLARO();
+  auto ou2 = OURO_ESCURO();
+  // Base sculpted metallic bronze-gold mound (catches dark shadows + sharp specular streaks)
+  m.torno({{r * 1.05, 0}, {r * .95, h * .24}, {r * .72, h * .58}, {r * .38, h * .86}, {.05, h}}, p, ou2, {.n = 28});
+  // Clusters of mirror-bright 24K gold faceted coins/nuggets studded thickly over the mound
   vector<V3> pts;
   vector<double> rads;
-  for (int i = 0; i < 34; i++) {
-    double a = g.entre(0, 2 * PI), d = g.entre(.12, r * .92);
+  for (int i = 0; i < 42; i++) {
+    double a = g.entre(0, 2 * PI), d = g.entre(.10, r * .94);
     double z = h * max(0., 1 - (d / r) * (d / r)) + g.entre(.01, .08);
     pts.push_back(p + V3(std::cos(a) * d, std::sin(a) * d, z));
-    rads.push_back(g.entre(.07, .16));
+    rads.push_back(g.entre(.065, .155));
   }
-  pedras(m, pts, rads, seed, {.sub = 2, .irr = {.18, .12}, .tinta = ou});
+  pedras(m, pts, rads, seed, {.sub = 2, .irr = {.22, .16}, .tinta = ou});
 }
 
 inline void tesouro_vault_a(Mundo& m, bool com_idolo = true) {
@@ -589,9 +599,16 @@ inline void lugar_G(Mundo& m) {
   cripta(m, true);
   tesouro_vault_a(m, false);
   bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, 1.05);
-  m.luz({0, 1.2, 1.85}, 380, "#FFE468", 13.0, true);
-  m.luz({-2.2, 1.0, 2.0}, 220, "#FFD878", 11.0, false);
-  m.luz({2.2, 1.0, 2.0}, 220, "#FFD878", 11.0, false);
+  // Bright warm ceiling bounce panels so mirror-metallic gold reflects dazzling highlights (never dark grey!)
+  auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
+  m.caixa({5.2, 1.4, .08}, {0, 1.8, 5.05}, refl, {.bis = 0});
+  m.caixa({.8, 3.2, .08}, {-2.8, 2.0, 4.95}, refl, {.bis = 0});
+  m.caixa({.8, 3.2, .08}, {2.8, 2.0, 4.95}, refl, {.bis = 0});
+  // Tight-radius key lights produce sharp GGX white-gold specular glints!
+  m.luz({0, 1.15, 2.35}, 240, "#FFF2C4", .28, true);
+  m.luz({-2.0, 1.15, 2.25}, 185, "#FFE498", .26, false);
+  m.luz({2.0, 1.15, 2.25}, 185, "#FFE498", .26, false);
+  m.luz({0, 2.8, 3.8}, 220, "#FFD880", 2.5, false);
   nilavilakku(m, {-2.15, .35, 0}, 1.05, true);
   nilavilakku(m, {2.15, .35, 0}, 1.05, true);
 }
@@ -599,9 +616,16 @@ inline void lugar_G(Mundo& m) {
 inline void lugar_H(Mundo& m) {
   cripta(m, true);
   tesouro_vault_a(m, true);
-  m.luz({0, 1.1, 2.1}, 420, "#FFE878", 14.0, true);
-  m.luz({-2.4, 1.1, 2.2}, 260, "#FFD470", 12.0, false);
-  m.luz({2.4, 1.1, 2.2}, 260, "#FFD470", 12.0, false);
+  auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
+  m.caixa({5.6, 1.6, .08}, {0, 1.8, 5.05}, refl, {.bis = 0});
+  m.caixa({.9, 3.6, .08}, {-2.8, 2.0, 4.95}, refl, {.bis = 0});
+  m.caixa({.9, 3.6, .08}, {2.8, 2.0, 4.95}, refl, {.bis = 0});
+  // Sharp specular grazing lights for mirror-real 24K gold glare!
+  m.luz({-.6, 1.0, 2.45}, 280, "#FFF4CC", .25, true);
+  m.luz({.8, 1.1, 2.35}, 260, "#FFF0BE", .25, false);
+  m.luz({-2.2, 1.2, 2.35}, 210, "#FFE090", .28, false);
+  m.luz({2.2, 1.2, 2.35}, 210, "#FFE090", .28, false);
+  m.luz({0, 2.8, 3.8}, 240, "#FFD880", 2.5, false);
   nilavilakku(m, {-2.25, .35, 0}, 1.05, true);
   nilavilakku(m, {2.25, .35, 0}, 1.05, true);
 }

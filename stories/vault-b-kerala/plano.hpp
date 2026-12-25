@@ -10,7 +10,7 @@ inline vector<Clipe> cenas() {
   const Tons por{.csombra = "#5C2A50", .esc = "#864E8E", .luz = "#FFD092", .ar = {"#EDA480", 24, 280, .44}, .florada = .26, .vinheta = .24};
   const Tons sala{.csombra = "#42244A", .esc = "#6A4E86", .luz = "#FFE0AA", .ar = {"#D8BFA8", 18, 65, .20}, .florada = .22, .vinheta = .28};
   const Tons cripta_t{.csombra = "#222448", .esc = "#4A5292", .luz = "#FFD898", .ar = {"#4454A8", 12, 55, .36}, .florada = .28, .vinheta = .30};
-  const Tons ouro_t{.csombra = "#42243E", .esc = "#785078", .luz = "#FFE89A", .ar = {"#C8A068", 14, 58, .28}, .florada = .32, .vinheta = .24};
+  const Tons ouro_t{.csombra = "#3C2038", .esc = "#704870", .luz = "#FFE89A", .ar = {"#C8A068", 14, 58, .24}, .florada = .52, .vinheta = .26};
 
   return {
     {.nome = "A", .q0 = 0, .q1 = 180,
