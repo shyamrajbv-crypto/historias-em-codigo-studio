@@ -1,0 +1,37 @@
+name: Render Kerala Cast Sheet
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: "Story folder relative to repo root"
+        required: true
+        default: "stories/vault-b-kerala"
+
+env:
+  CXX: clang++
+  CXXFLAGS: "-stdlib=libc++"
+
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang++ and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg
+      - name: Compile and render elenco_kerala.jpg
+        env:
+          SKILL: engine
+        run: |
+          clang++ -std=c++20 -O2 -stdlib=libc++ -pthread -I engine/cpp "${{ inputs.story }}/elenco_sheet.cpp" -o elenco_sheet
+          ./elenco_sheet
+          ls -lh elenco_kerala.jpg
+      - name: Upload cast sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: elenco-kerala-${{ github.run_number }}
+          path: elenco_kerala.jpg
+          retention-days: 14
