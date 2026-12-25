@@ -264,90 +264,78 @@ inline void registra_elenco_kerala() {
     vibhuti(c, -.245);
   }};
 
-  // 1. T. P. Sundararajan (Retired Kerala IPS officer & lawyer)
+  // 1. T. P. Sundararajan (Retired Kerala IPS officer & lawyer) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
+    Personagem p = personagem("leitor");
     p.cab = "#DCD8DE"; p.cab2 = "#A8A2AE"; p.topo = -.268;
     p = p.comBigode("#BDB8C2", .88, "escova");
-    p.wa = .262; p.wb = .340; p.h = .96; p.perna = .11;
     p.roupa = roupa_sundar();
     p.chapeu = "oculos_sundar";
-    p.manga = "#FFFFFF";
-    p.calca = "#F4EEE2";
+    p.manga = ""; p.calca = "";
     EL()["sundar"] = p;
   }
 
-  // 2. Travancore Royal Custodian (ivory-gold thalappavu turban + crimson-gold angavastram + kasavu mundu)
+  // 2. Travancore Royal Custodian — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
+    Personagem p = personagem("magn");
     p.cab = "#5C5660"; p.cab2 = "#38343E";
     p = p.comBigode("#6E6872", 1.12, "morsa");
-    p.wa = .275; p.wb = .355; p.h = .98; p.perna = .11;
     p.roupa = roupa_rei();
     p.chapeu = "thalappavu";
-    p.manga = "#F4EAD4";
-    p.calca = "#F4EEE2";
+    p.manga = ""; p.calca = "";
     EL()["rei"] = p;
   }
 
-  // 3. Kerala Temple Chief Priest (Thanthri / Swamiyar)
+  // 3. Kerala Temple Chief Priest (Thanthri / Swamiyar) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
-    p.cab = "#2E262C"; p.cab2 = "#1A1418";
-    p.wa = .255; p.wb = .335; p.h = .95; p.perna = .11;
+    Personagem p = personagem("vinc");
+    p.cab = "#2E262C"; p.cab2 = "#1A1418"; p.topo = 0; p.bigCor = "";
     p.roupa = roupa_priest();
     p.chapeu = "kuduma_priest";
-    p.manga = "#F2DEC8";
-    p.calca = "#F4EEE2";
+    p.manga = ""; p.calca = "";
     EL()["priest"] = p;
   }
 
-  // 4. Audit Committee Lead (Hero guide — ruby-crimson Nehru jacket)
+  // 4. Audit Committee Lead (Hero guide — ruby-crimson Nehru jacket) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
+    Personagem p = personagem("dumont");
     p.cab = "#2E2220"; p.cab2 = "#1C1412"; p.topo = -.268;
     p = p.comBigode("#2A1E1C", .96, "guidao");
-    p.wa = .268; p.wb = .345; p.h = .96; p.perna = .115;
     p.roupa = roupa_insp();
-    p.manga = "#C8282A";
-    p.calca = "#2C2A38";
+    p.chapeu = "";
+    p.manga = ""; p.calca = "";
     EL()["insp"] = p;
   }
 
-  // 5. Kerala Temple Police (khaki uniform + authentic peaked cap)
+  // 5. Kerala Temple Police (khaki uniform + peaked cap) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
+    Personagem p = personagem("guarda");
     p.cab = "#3A2C26"; p.cab2 = "#221814";
     p = p.comBigode("#2E221E", 1.14, "guidao");
-    p.wa = .282; p.wb = .365; p.h = .94; p.perna = .115;
     p.roupa = roupa_kerala_police();
     p.chapeu = "kerala_police_cap";
-    p.manga = "#C0A46C";
-    p.calca = "#987E4E";
+    p.manga = ""; p.calca = "";
     EL()["guarda"] = p;
   }
 
-  // 6. Indian Supreme Court Judge (black robe + twin white advocate collar bands + silver hair)
+  // 6. Indian Supreme Court Judge (black robe + twin white advocate bands) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
+    Personagem p = personagem("juiz");
     p.cab = "#D8D4DC"; p.cab2 = "#A09AA6"; p.topo = -.262;
     p = p.comBigode("#BDB8C2", 1.05, "morsa");
-    p.wa = .290; p.wb = .385; p.h = 1.04; p.perna = .11;
     p.roupa = roupa_sc_judge();
-    p.manga = "#282432";
-    p.calca = "#1C1922";
+    p.chapeu = "";
+    p.manga = ""; p.calca = "";
     EL()["juiz_in"] = p;
   }
 
-  // 7. CAG Auditor (sky-blue shirt + wire-rim glasses)
+  // 7. CAG Auditor (sky-blue shirt + wire-rim glasses) — native skill limbs/hands via pano(ch)
   {
-    Personagem p;
-    p.cab = "#46424C"; p.cab2 = "#28242E"; p.topo = -.268;
-    p.wa = .255; p.wb = .330; p.h = .96; p.perna = .11;
+    Personagem p = personagem("juiz2");
+    p.cab = "#46424C"; p.cab2 = "#28242E"; p.topo = -.268; p.bigCor = "";
     p.roupa = roupa_auditor();
     p.chapeu = "oculos_auditor";
-    p.manga = "#50A6E0";
-    p.calca = "#283048";
+    p.manga = ""; p.calca = "";
     EL()["auditor"] = p;
   }
 }
