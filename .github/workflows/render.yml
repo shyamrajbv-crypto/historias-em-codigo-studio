@@ -20,6 +20,9 @@ on:
         required: false
         default: "0"
 
+env:
+  CXX: clang++
+
 jobs:
   # Fast proof contact sheet + camera check + audio mix preview
   prova:
@@ -28,10 +31,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install g++ and ffmpeg
+      - name: Install clang++ and ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends clang ffmpeg
       - name: Verify engine and measure camera
         run: |
           chmod +x engine/historia.sh
@@ -59,10 +62,10 @@ jobs:
       scenes: ${{ steps.list.outputs.scenes }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install g++ and ffmpeg
+      - name: Install clang++ and ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends clang ffmpeg
       - id: list
         name: Detect scenes in plano.hpp
         run: |
@@ -98,10 +101,10 @@ jobs:
         scene: ${{ fromJson(needs.prepare.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Install g++ and ffmpeg
+      - name: Install clang++ and ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends clang ffmpeg
       - name: Render scene ${{ matrix.scene }} (${{ inputs.mode }})
         env:
           ONLY_SCENE: ${{ matrix.scene }}
@@ -127,10 +130,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install g++ and ffmpeg
+      - name: Install clang++ and ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends g++ ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends clang ffmpeg
       - name: Download audio mix
         uses: actions/download-artifact@v4
         with:
