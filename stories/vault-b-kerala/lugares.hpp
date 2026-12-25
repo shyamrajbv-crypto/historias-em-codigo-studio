@@ -627,7 +627,7 @@ inline void palacio_kuthira(Mundo& m) {
   thookuvilakku(m, {1.45, 1.85, 5.28}, 1.35, 1.0, 2.1);
   // Raised granite dais holding the royal treasury chest!
   m.caixa({2.1, 1.5, .24}, {.15, 1.45, .12}, GRANITO(), {.bis = .04});
-  bau(m, {.15, 1.45, .24}, 0, [](double q) { return -1.55 * suav((q - 475) / 22); }, .86);
+  bau(m, {.15, 1.45, .24}, 0, [](double q) { return -1.55 * suav((q - 565) / 22); }, .86);
   moedas(m, {.15, 1.32, .30}, {{0, 0, 14}, {.16, .04, 10}, {-.14, .02, 11}}, 1.65);
   nilavilakku(m, {-1.9, 2.1, 0}, 1.08, true);
   nilavilakku(m, {1.9, 2.1, 0}, 1.08, true);
@@ -835,7 +835,14 @@ inline void suprema_corte(Mundo& m) {
   m.luz({2.8, 2.2, 2.6}, 85, "#FFE4B0", 8, false);
 }
 
-// ---------- Scene Environments (A–N) ----------
+// ---------- Scene Environments (O + A–N) ----------
+inline void lugar_O(Mundo& m) {
+  patio_padmanabha(m, "ceu4_dia", 20, SOL_KER, 4.7, "#FFF0C8", "#7AA8F4", .68, "#BA946C", {"#D2E4F4", 75, 420, .62}, false);
+  nilavilakku(m, {-1.55, .25, 0}, 1.08, true);
+  nilavilakku(m, {1.55, .25, 0}, 1.08, true);
+  frente(m, "verde", {{2.35, -.75, .62}, {-2.38, -.60, .60}}, 2);
+}
+
 inline void lugar_A(Mundo& m) {
   patio_padmanabha(m, "ceu4_dia", 30, SOL_KER, 4.6, "#FFF0C8", "#7AA8F4", .66, "#BA946C", {"#D2E4F4", 75, 420, .62}, false);
   caixote(m, {-1.60, -.92, 0}, {.54, .40, .36}, .18);
@@ -870,7 +877,7 @@ inline void lugar_F(Mundo& m) {
 inline void lugar_G(Mundo& m) {
   cripta(m, true, false);
   tesouro_vault_a(m, false);
-  bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, 1.05);
+  bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1085) / 16); }, 1.05);
   // Bounce panels tucked strictly behind/above camera frustum (y = -0.35, z = 5.38) — ZERO visible white edge!
   auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
   m.caixa({5.6, 1.2, .06}, {0, -.45, 5.38}, refl, {.bis = 0});
