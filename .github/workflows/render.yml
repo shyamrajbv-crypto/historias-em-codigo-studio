@@ -127,6 +127,8 @@ jobs:
               f.write(f"scenes={json.dumps(chunks)}\n")
           PY
       - name: Check camera & synthesize audio mix
+        env:
+          MUSIC_LUFS: "-29.5"
         run: |
           chmod +x engine/historia.sh
           engine/historia.sh medir "${{ inputs.story }}"
