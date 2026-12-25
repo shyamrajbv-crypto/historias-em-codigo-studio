@@ -19,23 +19,34 @@ on:
         description: "Optional ray multiplier for final mode (0 = default 4)"
         required: false
         default: "0"
+      reuse_run_id:
+        description: "Optional previous run ID to reuse already-rendered frames & audio for assembly"
+        required: false
+        default: ""
 
 env:
   CXX: clang++
   CXXFLAGS: "-stdlib=libc++"
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
-  # Fast proof contact sheet + camera check + audio mix preview
+  # Fast proof contact sheet + camera check
   prova:
-    if: inputs.mode == 'prova'
+    if: inputs.mode == 'prova' && inputs.reuse_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install clang++ and ffmpeg
+      - name: Install clang++, ffmpeg, and webp tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg
+          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg webp
+      - name: Pre-decode wipe webp assets to PNG (avoids Ubuntu ffmpeg VP8X+ALPH bug)
+        run: |
+          find engine/passa -name '*.webp' -print0 | xargs -0 -P 4 -I{} sh -c 'dwebp -quiet "$1" -o "${1%.webp}.png"' _ {}
       - name: Verify engine and measure camera
         run: |
           chmod +x engine/historia.sh
@@ -56,7 +67,7 @@ jobs:
 
   # Discover scenes declared in plano.hpp and build audio mix once
   prepare:
-    if: inputs.mode != 'prova'
+    if: inputs.mode != 'prova' && inputs.reuse_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -93,7 +104,7 @@ jobs:
   # Parallel per-scene rendering across separate GitHub Actions runners!
   render-scene:
     needs: prepare
-    if: inputs.mode != 'prova'
+    if: inputs.mode != 'prova' && inputs.reuse_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -126,24 +137,51 @@ jobs:
   # Assemble all parallel scene frames + audio + captions into final MP4 + contact sheet
   assemble:
     needs: [prepare, render-scene]
-    if: inputs.mode != 'prova'
+    if: |
+      always() && inputs.mode != 'prova' && (
+        (inputs.reuse_run_id != '') ||
+        (needs.prepare.result == 'success' && needs.render-scene.result == 'success')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Install clang++ and ffmpeg
+      - name: Install clang++, ffmpeg, and webp tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg
-      - name: Download audio mix
+          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg webp
+      - name: Pre-decode wipe webp assets to PNG (avoids Ubuntu ffmpeg VP8X+ALPH bug)
+        run: |
+          find engine/passa -name '*.webp' -print0 | xargs -0 -P 4 -I{} sh -c 'dwebp -quiet "$1" -o "${1%.webp}.png"' _ {}
+      - name: Download audio mix (current run)
+        if: inputs.reuse_run_id == ''
         uses: actions/download-artifact@v4
         with:
           name: audio-${{ github.run_number }}
           path: ${{ inputs.story }}/som
-      - name: Download all rendered scene frames
+      - name: Download all rendered scene frames (current run)
+        if: inputs.reuse_run_id == ''
         uses: actions/download-artifact@v4
         with:
           pattern: frames-*-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}
+          merge-multiple: false
+      - name: Download audio mix (reused run)
+        if: inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.reuse_run_id }}
+          pattern: audio-*
+          path: ${{ inputs.story }}/som
+          merge-multiple: true
+      - name: Download all rendered scene frames (reused run)
+        if: inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.reuse_run_id }}
+          pattern: frames-*
           path: ${{ inputs.story }}/_obra/${{ inputs.mode }}
           merge-multiple: false
       - name: Organize downloaded frame folders
