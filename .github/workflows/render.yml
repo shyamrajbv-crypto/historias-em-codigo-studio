@@ -23,6 +23,10 @@ on:
         description: "Optional previous run ID to reuse already-rendered frames & audio for assembly"
         required: false
         default: ""
+      workers:
+        description: "Target parallel render workers (0 = 1 per scene; max 20 for free public repos)"
+        required: false
+        default: "20"
 
 env:
   CXX: clang++
@@ -79,15 +83,43 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg
       - id: list
-        name: Detect scenes in plano.hpp
+        name: Detect scenes & build balanced worker chunks
+        env:
+          WORKERS: ${{ inputs.workers }}
         run: |
           python3 - <<'PY'
           import json, os, re, pathlib
           txt = pathlib.Path("${{ inputs.story }}/plano.hpp").read_text(encoding="utf-8")
-          scenes = re.findall(r'\.nome\s*=\s*"([^"]+)"', txt)
-          print("Detected scenes:", scenes)
+          matches = re.findall(r'\.nome\s*=\s*"([^"]+)"\s*,\s*\.q0\s*=\s*(\d+)\s*,\s*\.q1\s*=\s*(\d+)', txt)
+          if not matches:
+              raise SystemExit("No scenes matched in plano.hpp")
+          target = int(os.environ.get("WORKERS") or "20")
+          if target < len(matches):
+              target = len(matches)
+          if target > 20:
+              target = 20
+          items = [{"scene": n, "q0": int(a), "q1": int(b), "parts": 1} for n, a, b in matches]
+          # Greedy load-balancing: repeatedly split the chunk with the most frames per worker
+          while sum(it["parts"] for it in items) < target:
+              best = max(items, key=lambda it: (it["q1"] - it["q0"] + 1) / it["parts"])
+              if (best["q1"] - best["q0"] + 1) // (best["parts"] + 1) < 40:
+                  break
+              best["parts"] += 1
+          chunks = []
+          for it in items:
+              n, a, b, p = it["scene"], it["q0"], it["q1"], it["parts"]
+              total = b - a + 1
+              for i in range(p):
+                  s = a + (total * i) // p
+                  e = a + (total * (i + 1)) // p - 1
+                  label = f"{n}_{i+1}" if p > 1 else n
+                  chunks.append({"scene": n, "start": str(s), "end": str(e), "label": label})
+          print(f"Created {len(chunks)} balanced workers across {len(items)} scenes:")
+          for c in chunks:
+              nf = int(c["end"]) - int(c["start"]) + 1
+              print(f"  {c['label']:4s}: {c['scene']} [{c['start']}..{c['end']}] ({nf} frames)")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"scenes={json.dumps(scenes)}\n")
+              f.write(f"scenes={json.dumps(chunks)}\n")
           PY
       - name: Check camera & synthesize audio mix
         run: |
@@ -101,7 +133,7 @@ jobs:
           path: ${{ inputs.story }}/som/mix.wav
           retention-days: 7
 
-  # Parallel per-scene rendering across separate GitHub Actions runners!
+  # Parallel chunk rendering across up to 20 GitHub Actions runners!
   render-scene:
     needs: prepare
     if: inputs.mode != 'prova' && inputs.reuse_run_id == ''
@@ -110,16 +142,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: ${{ fromJson(needs.prepare.outputs.scenes) }}
+        chunk: ${{ fromJson(needs.prepare.outputs.scenes) }}
     steps:
       - uses: actions/checkout@v4
       - name: Install clang++ and ffmpeg
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg
-      - name: Render scene ${{ matrix.scene }} (${{ inputs.mode }})
+      - name: Render ${{ matrix.chunk.label }} (${{ matrix.chunk.scene }} ${{ matrix.chunk.start }}..${{ matrix.chunk.end }}, ${{ inputs.mode }})
         env:
-          ONLY_SCENE: ${{ matrix.scene }}
+          ONLY_SCENE: ${{ matrix.chunk.scene }}
+          FRAME_START: ${{ matrix.chunk.start }}
+          FRAME_END: ${{ matrix.chunk.end }}
         run: |
           chmod +x engine/historia.sh
           if [ "${{ inputs.mode }}" = "final" ] && [ "${{ inputs.raios }}" != "0" ]; then
@@ -127,11 +161,11 @@ jobs:
           else
             engine/historia.sh "${{ inputs.mode }}" "${{ inputs.story }}"
           fi
-      - name: Upload scene ${{ matrix.scene }} frames
+      - name: Upload chunk ${{ matrix.chunk.label }} frames
         uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.scene }}-${{ github.run_number }}
-          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}/${{ matrix.scene }}/**
+          name: frames-${{ matrix.chunk.label }}-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}/${{ matrix.chunk.scene }}/**
           retention-days: 7
 
   # Assemble all parallel scene frames + audio + captions into final MP4 + contact sheet
@@ -190,12 +224,16 @@ jobs:
           BASE="${{ inputs.story }}/_obra/${{ inputs.mode }}"
           for d in "$BASE"/frames-*; do
             [ -d "$d" ] || continue
-            name=$(basename "$d" | sed -E 's/^frames-(.+)-[0-9]+$/\1/')
+            name=$(basename "$d" | sed -E 's/^frames-(.+)-[0-9]+$/\1/' | sed -E 's/_[0-9]+$//')
             mkdir -p "$BASE/$name"
             mv "$d"/* "$BASE/$name"/
             rm -rf "$d"
           done
           ls -la "$BASE"
+          for s in "$BASE"/*; do
+            [ -d "$s" ] || continue
+            echo "  $(basename "$s"): $(ls "$s" | wc -l) frames"
+          done
       - name: Assemble MP4 and contact sheet
         env:
           ONLY_SCENE: ASSEMBLE

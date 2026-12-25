@@ -802,8 +802,9 @@ inline void arquivo_cag(Mundo& m) {
   for (double dx : {-2.3, -.6}) m.caixa({.14, .75, .80}, {dx, 2.05, .40}, mg, {.bis = .02});
   m.torno({{.14, 0}, {.05, .08}, {.04, .34}, {.18, .44}, {.02, .50}}, {-1.85, 2.05, .87}, mat("#1C8C54", {.emi = .85, .cor_emi = "#44E890"}), {.n = 16});
   m.caixa({.54, .38, .08}, {-1.15, 2.0, .90}, mat("#F4EAD2", {.rug = .75}), {.r = {0, 0, .18}, .bis = .01});
-  m.luz({-1.6, 1.5, 1.6}, 135, "#FFE6A8", 5.5, true);
-  m.luz({0, .4, 3.8}, 115, "#C8DCFF", 11, false);
+  m.luz({-1.6, 1.5, 1.6}, 195, "#FFE6A8", 6.5, true);
+  m.luz({0, .4, 3.8}, 215, "#DCE8FF", 13, false);
+  m.luz({2.2, 2.2, 2.4}, 175, "#FFD894", 10, false);
 }
 
 // ---------- 8. Supreme Court of India Grand Marble Rotunda (Scene M — 2020 Ruling) ----------

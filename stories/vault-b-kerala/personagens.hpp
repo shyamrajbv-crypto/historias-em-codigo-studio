@@ -228,7 +228,7 @@ inline void cena_K(Quadro& Q, int q) {
       {{1824, "duvida"}, {1895, "susto"}, {1960, "calmo"}},
       1824, 2028, Op().U(.62).sem(52).olhar({{1824, V3(-.45, .95, 1.35)}}));
   pinta(Q, q, priest, rei, insp);
-  titulo_kin(Q, q, 1898, 1995, "DO NOT OPEN", V2{540, 295}, 122, "#FF524A", 0, 58, 2.0);
+  titulo_kin(Q, q, 1898, 1995, "DO NOT OPEN", V2{540, 222}, 122, "#FF524A", 0, 58, 2.0);
 }
 
 // Scene L: CAG Archives & Ledger Library — 1990 & 2002 access

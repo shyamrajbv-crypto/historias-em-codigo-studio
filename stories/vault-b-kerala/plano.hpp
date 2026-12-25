@@ -43,11 +43,11 @@ inline vector<Clipe> cenas() {
              {610, {-.25, -1.85, .86}, {.15, 1.42, .85}, 1360}},
      .sol = {-.35, .55, -.75}, .tons = sala, .fo = {{442, 4.9}, {525, 3.6}, {610, 3.2}}, .mundo = lugar_D, .cena = cena_D},
 
-    // E: Over-the-shoulder rack push past Sundararajan onto High Court Judge, then two-shot pull
+    // E: Over-the-shoulder push framing Sundararajan + Judge cleanly, then two-shot pull
     {.nome = "E", .q0 = 590, .q1 = 836,
-     .cam = {{590, {-1.95, -1.65, 1.42}, {.35, 1.15, 1.25}, 1260},
-             {712, {.15, -2.25, 1.05}, {.62, 1.10, 1.32}, 1340},
-             {836, {-.15, -3.35, 1.55}, {.0, 1.05, 1.35}, 1120}},
+     .cam = {{590, {-1.45, -2.05, 1.42}, {.10, 1.12, 1.25}, 1180},
+             {712, {-.35, -2.55, 1.08}, {.12, 1.10, 1.32}, 1260},
+             {836, {-.10, -3.35, 1.55}, {.0, 1.05, 1.35}, 1120}},
      .sol = {-.35, .55, -.75}, .tons = sala, .fo = {{590, 3.3}, {712, 3.4}, {836, 4.2}}, .mundo = lugar_E, .cena = cena_E},
 
     // F: Ominous slow descending corridor dolly-in down granite stairs toward sealed vaults A–F
