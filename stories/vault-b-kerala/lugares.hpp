@@ -627,7 +627,7 @@ inline void palacio_kuthira(Mundo& m) {
   thookuvilakku(m, {1.45, 1.85, 5.28}, 1.35, 1.0, 2.1);
   // Raised granite dais holding the royal treasury chest!
   m.caixa({2.1, 1.5, .24}, {.15, 1.45, .12}, GRANITO(), {.bis = .04});
-  bau(m, {.15, 1.45, .24}, 0, [](double q) { return -1.55 * suav((q - 565) / 22); }, .86);
+  bau(m, {.15, 1.45, .24}, 0, [](double q) { return -1.55 * suav((q - 595) / 22); }, .86);
   moedas(m, {.15, 1.32, .30}, {{0, 0, 14}, {.16, .04, 10}, {-.14, .02, 11}}, 1.65);
   nilavilakku(m, {-1.9, 2.1, 0}, 1.08, true);
   nilavilakku(m, {1.9, 2.1, 0}, 1.08, true);
@@ -877,7 +877,7 @@ inline void lugar_F(Mundo& m) {
 inline void lugar_G(Mundo& m) {
   cripta(m, true, false);
   tesouro_vault_a(m, false);
-  bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1085) / 16); }, 1.05);
+  bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1115) / 16); }, 1.05);
   // Bounce panels tucked strictly behind/above camera frustum (y = -0.35, z = 5.38) — ZERO visible white edge!
   auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
   m.caixa({5.6, 1.2, .06}, {0, -.45, 5.38}, refl, {.bis = 0});
