@@ -148,9 +148,9 @@ inline void cena_I(Quadro& Q, int q) {
       {{1286, "sorri"}, {1388, "uau"}, {1495, "feliz"}},
       1286, 1586, Op().U(.63).sem(41));
   pinta(Q, q, insp, sundar);
-  titulo(Q, q, 1345, 1468, "$22 BILLION", V3(.0, .82, 2.85), 132, "#FFD23E");
-  titulo(Q, q, 1495, 1568, "RICHEST TEMPLE", V3(.0, .82, 2.85), 116, "#FFFFFF");
-  confete(Q, q, 1385, V3(.0, .82, 2.0), 75, {3.4, 1.5}, 2.2, 13, 68);
+  titulo(Q, q, 1345, 1468, "$22 BILLION", V3(.0, .82, 3.16), 132, "#FFD23E");
+  titulo(Q, q, 1495, 1568, "RICHEST TEMPLE", V3(.0, .82, 3.05), 116, "#FFFFFF");
+  confete(Q, q, 1385, V3(.0, .82, 1.85), 75, {3.4, 1.5}, 1.9, 13, 68);
 }
 
 // Scene J: The twin-cobra iron door of Vault B!
@@ -162,8 +162,8 @@ inline void cena_J(Quadro& Q, int q) {
       {{1566, "foco"}, {1652, "susto"}, {1738, "medo"}},
       1566, 1844, Op().U(.62).sem(45).treme(.014).olhar({{1566, V3(.0, 3.0, 2.0)}}));
   pinta(Q, q, insp);
-  titulo(Q, q, 1618, 1742, "VAULT B", V3(.0, 1.35, 2.95), 156, "#FFD23E");
-  exclama(Q, q, {-.65, 1.35, 2.25}, 1656, "!", "#E8322E", 1.25, 34);
+  titulo(Q, q, 1618, 1742, "VAULT B", V3(.0, 1.35, 3.22), 156, "#FFD23E");
+  exclama(Q, q, {-1.02, 1.35, 2.15}, 1656, "!", "#E8322E", 1.25, 34);
 }
 
 // Scene K: Royal family & priests strongly oppose opening Vault B

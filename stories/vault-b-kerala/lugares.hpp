@@ -8,7 +8,7 @@ const V3 SOL_NOI{-.40, .52, -.75};
 
 inline Tinta GRANITO() {
   return uma_vez("granito_v", [] {
-    return mtex("marmore", {.55, .55}, {.rug = .78, .esp = .15, .tinta = "#6E6A76", .mul = .88});
+    return mtex("marmore", {.55, .55}, {.rug = .72, .esp = .22, .tinta = "#BEB6C8", .mul = 1.15});
   });
 }
 inline Tinta PEDRA_TEMPLO() {
@@ -18,12 +18,12 @@ inline Tinta PEDRA_TEMPLO() {
 }
 inline Tinta OURO_TEMPLO() {
   return uma_vez("ouro_tmp", [] {
-    return mat("#F0BC3A", {.rug = .24, .met = .82, .esp = .95});
+    return mat("#FFD044", {.rug = .20, .met = .82, .emi = .22, .esp = .98});
   });
 }
 inline Tinta FERRO_PORTA() {
   return uma_vez("ferro_vb", [] {
-    return mat("#343440", {.rug = .48, .met = .72, .esp = .55});
+    return mat("#56586C", {.rug = .42, .met = .72, .esp = .65});
   });
 }
 
@@ -62,7 +62,7 @@ inline void gopuram(Mundo& m, V3 p, double s = 1) {
 // Subterranean carved stone chamber (for Vault A & Vault B)
 inline void cripta(Mundo& m, bool quente = false) {
   auto gr = GRANITO();
-  auto pt = uma_vez("pedra_esc_v", [] { return mat("#464252", {.rug = .88}); });
+  auto pt = uma_vez("pedra_esc_v", [] { return mat("#6E6882", {.rug = .84}); });
   m.chapa(-14, -10, 14, 6, 0, gr);
   // Back, side walls & low ceiling
   m.caixa({20, .6, 5.4}, {0, 3.6, 2.7}, gr, {.bis = 0, .eixo = 0});
@@ -76,11 +76,11 @@ inline void cripta(Mundo& m, bool quente = false) {
     m.caixa({1.18, 1.18, .28}, {x, 3.1, 4.95}, pt, {.bis = .04});
   }
   if (quente) {
-    m.ceu("ceu4_por", {.amb = "#6A567E", .forca = .42, .rot = 0, .chao = "#54403A"});
-    m.sol({-.3, .5, -.8}, 1.2, "#FFD8A0");
+    m.ceu("ceu4_por", {.amb = "#A684AE", .forca = 1.05, .rot = 0, .chao = "#866454"});
+    m.sol({-.3, .5, -.8}, 2.8, "#FFE2A8");
   } else {
-    m.ceu("ceu4_noite", {.amb = "#4C5CE0", .forca = .68, .rot = 0, .chao = "#3E4278"});
-    m.sol({-.3, .5, -.8}, 1.1, "#A8C0FF");
+    m.ceu("ceu4_noite", {.amb = "#6C82FF", .forca = 1.25, .rot = 0, .chao = "#5A629E"});
+    m.sol({-.3, .5, -.8}, 2.8, "#C0D4FF");
   }
 }
 
@@ -111,9 +111,9 @@ inline void porta_vault_b(Mundo& m, V3 p, double s = 1) {
       double x = side * (.55 + .22 * std::sin(t * 2.8 * PI));
       corpo.push_back({x, -.21, z});
     }
-    m.tubo(corpo, .062, ou, {.pai = v, .n = 12});
+    m.tubo(corpo, .082, ou, {.pai = v, .n = 14});
     // Flared cobra hood
-    m.caixa({.42, .12, .50}, {side * .55, -.22, 2.52}, ou, {.bis = .05, .pai = v});
+    m.caixa({.50, .14, .56}, {side * .55, -.23, 2.52}, ou, {.bis = .06, .pai = v});
     // Eyes
     m.cil(.026, .08, {side * .55 - .08, -.28, 2.58}, mat("#221014"), {.r = DEITA, .pai = v, .n = 10});
     m.cil(.026, .08, {side * .55 + .08, -.28, 2.58}, mat("#221014"), {.r = DEITA, .pai = v, .n = 10});
@@ -211,8 +211,9 @@ inline void lugar_F(Mundo& m) {
   porta_vault_b(m, {0, 3.25, 0}, 1.02);
   lampiao(m, {-1.45, .85, 0}, {}, 1.15);
   lampiao(m, {1.45, .85, 0}, {}, 1.15);
-  m.luz({-1.3, .75, 1.2}, 68, "#FFD078", 7.0, true);
-  m.luz({1.3, .75, 1.2}, 58, "#FFD078", 7.0, false);
+  m.luz({-1.3, .75, 1.6}, 185, "#FFD47E", 10.0, true);
+  m.luz({1.3, .75, 1.6}, 165, "#FFD47E", 10.0, false);
+  m.luz({0, 1.2, 2.8}, 190, "#A8C4FF", 12.0, false);
   cadeado(m, {1.25, -.75, .14}, {.25, .1, -.4}, 1.3);
 }
 
@@ -220,21 +221,21 @@ inline void lugar_G(Mundo& m) {
   cripta(m, true);
   bau(m, {0, 2.05, 0}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, .95);
   moedas(m, {0, 1.92, .12}, {{0, 0, 16}, {.18, .04, 12}, {-.18, .02, 14}, {.04, -.14, 10}}, 1.75);
-  m.luz({0, 1.5, 1.35}, 155, "#FFE068", 8.5, true);
-  m.luz({0, .4, 2.8}, 85, "#FFD080", 9.0, false);
+  m.luz({0, 1.3, 1.65}, 320, "#FFE468", 12.0, true);
+  m.luz({0, .2, 3.0}, 190, "#FFD890", 12.0, false);
   lampiao(m, {-1.35, -.55, 0}, {}, 1.12);
 }
 
 inline void lugar_H(Mundo& m) {
   cripta(m, true);
-  idolo_ouro(m, {0, 2.15, 0}, 1.08);
-  bau(m, {-1.65, 1.95, 0}, .28, [](double) { return -1.65; }, .82);
-  bau(m, {1.65, 1.95, 0}, -.28, [](double) { return -1.65; }, .82);
-  moedas(m, {-.85, 1.45, 0}, {{0, 0, 18}, {.18, .04, 14}, {-.16, .06, 15}}, 1.75);
-  moedas(m, {.92, 1.45, 0}, {{0, 0, 16}, {.16, -.03, 12}, {-.14, .05, 14}}, 1.75);
-  m.luz({0, 1.4, 1.8}, 160, "#FFE270", 9.5, true);
-  m.luz({-2.2, 1.2, 1.8}, 80, "#FFD078", 7.0, false);
-  m.luz({2.2, 1.2, 1.8}, 80, "#FFD078", 7.0, false);
+  idolo_ouro(m, {0, 2.15, 0}, 1.14);
+  bau(m, {-1.65, 1.95, 0}, .28, [](double) { return -1.65; }, .86);
+  bau(m, {1.65, 1.95, 0}, -.28, [](double) { return -1.65; }, .86);
+  moedas(m, {-.85, 1.45, 0}, {{0, 0, 18}, {.18, .04, 14}, {-.16, .06, 15}}, 1.85);
+  moedas(m, {.92, 1.45, 0}, {{0, 0, 16}, {.16, -.03, 12}, {-.14, .05, 14}}, 1.85);
+  m.luz({0, 1.1, 1.85}, 340, "#FFE878", 12.0, true);
+  m.luz({-2.2, 1.0, 2.0}, 180, "#FFD480", 10.0, false);
+  m.luz({2.2, 1.0, 2.0}, 180, "#FFD480", 10.0, false);
   lampiao(m, {1.38, -.65, 0}, {}, 1.08);
 }
 
@@ -251,9 +252,9 @@ inline void lugar_J(Mundo& m) {
   porta_vault_b(m, {0, 3.05, 0}, 1.08);
   lampiao(m, {-1.55, 1.25, 0}, {}, 1.22);
   lampiao(m, {1.55, 1.25, 0}, {}, 1.22);
-  m.luz({-1.4, 1.05, 1.2}, 82, "#FFD278", 7.5, true);
-  m.luz({1.4, 1.05, 1.2}, 82, "#FFD278", 7.5, false);
-  m.luz({0, 1.6, 2.5}, 52, "#92B4FF", 8.5, false);
+  m.luz({-1.4, 1.05, 1.6}, 210, "#FFD47E", 10.5, true);
+  m.luz({1.4, 1.05, 1.6}, 210, "#FFD47E", 10.5, false);
+  m.luz({0, 1.4, 2.4}, 220, "#A8C6FF", 12.0, false);
 }
 
 inline void lugar_K(Mundo& m) {
@@ -281,7 +282,7 @@ inline void lugar_N(Mundo& m) {
   porta_vault_b(m, {0, 3.05, 0}, 1.10);
   lampiao(m, {-1.60, 1.25, 0}, {}, 1.24);
   lampiao(m, {1.60, 1.25, 0}, {}, 1.24);
-  m.luz({-1.4, 1.05, 1.25}, 92, "#FFD078", 7.8, true);
-  m.luz({1.4, 1.05, 1.25}, 92, "#FFD078", 7.8, false);
-  m.luz({0, 1.5, 2.7}, 58, "#88AEFF", 9.0, false);
+  m.luz({-1.4, 1.05, 1.65}, 220, "#FFD47E", 11.0, true);
+  m.luz({1.4, 1.05, 1.65}, 220, "#FFD47E", 11.0, false);
+  m.luz({0, 1.4, 2.5}, 225, "#A6C4FF", 12.0, false);
 }
