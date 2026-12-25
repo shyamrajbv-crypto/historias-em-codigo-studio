@@ -255,8 +255,8 @@ inline void registra_elenco_kerala() {
     c.restore();
   }};
   HAT()["kerala_police_cap"] = {-.310, [](Canvas& c, const Pose& p) { kerala_cap(c, p); }};
-  HAT()["oculos_sundar"] = {0, [](Canvas& c, const Pose&) { oculos(c, -.005, .112, "#46404A"); }};
-  HAT()["oculos_auditor"] = {0, [](Canvas& c, const Pose&) { oculos(c, -.005, .110, "#2C3E58"); }};
+  HAT()["oculos_sundar"] = {0, [](Canvas& c, const Pose&) { oculos(c, .005, .112, "#46404A"); }};
+  HAT()["oculos_auditor"] = {0, [](Canvas& c, const Pose&) { oculos(c, .005, .110, "#2C3E58"); }};
   HAT()["kuduma_priest"] = {0, [](Canvas& c, const Pose&) {
     // Traditional neat topknot at back/top + vibhuti ash stripes on forehead
     cheio(c, el(.02, -.44, .115, .095), F("#2C242A"), ESP * .85);
@@ -268,7 +268,7 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#DCD8DE"; p.cab2 = "#A8A2AE"; p.topo = -.268;
-    p.comBigode("#CFCBD4", .92, "escova");
+    p = p.comBigode("#BDB8C2", .88, "escova");
     p.wa = .262; p.wb = .340; p.h = .96; p.perna = .11;
     p.roupa = roupa_sundar();
     p.chapeu = "oculos_sundar";
@@ -281,7 +281,7 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#5C5660"; p.cab2 = "#38343E";
-    p.comBigode("#6E6872", 1.12, "morsa");
+    p = p.comBigode("#6E6872", 1.12, "morsa");
     p.wa = .275; p.wb = .355; p.h = .98; p.perna = .11;
     p.roupa = roupa_rei();
     p.chapeu = "thalappavu";
@@ -294,7 +294,6 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#2E262C"; p.cab2 = "#1A1418";
-    p.comBigode("#342C32", .88, "escova");
     p.wa = .255; p.wb = .335; p.h = .95; p.perna = .11;
     p.roupa = roupa_priest();
     p.chapeu = "kuduma_priest";
@@ -307,7 +306,7 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#2E2220"; p.cab2 = "#1C1412"; p.topo = -.268;
-    p.comBigode("#2A1E1C", .98, "guidao");
+    p = p.comBigode("#2A1E1C", .96, "guidao");
     p.wa = .268; p.wb = .345; p.h = .96; p.perna = .115;
     p.roupa = roupa_insp();
     p.manga = "#C8282A";
@@ -319,7 +318,7 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#3A2C26"; p.cab2 = "#221814";
-    p.comBigode("#2E221E", 1.12, "guidao");
+    p = p.comBigode("#2E221E", 1.14, "guidao");
     p.wa = .282; p.wb = .365; p.h = .94; p.perna = .115;
     p.roupa = roupa_kerala_police();
     p.chapeu = "kerala_police_cap";
@@ -332,7 +331,7 @@ inline void registra_elenco_kerala() {
   {
     Personagem p;
     p.cab = "#D8D4DC"; p.cab2 = "#A09AA6"; p.topo = -.262;
-    p.comBigode("#CFCBD4", 1.05, "morsa");
+    p = p.comBigode("#BDB8C2", 1.05, "morsa");
     p.wa = .290; p.wb = .385; p.h = 1.04; p.perna = .11;
     p.roupa = roupa_sc_judge();
     p.manga = "#282432";
