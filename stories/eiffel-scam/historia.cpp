@@ -26,5 +26,9 @@ Historia historia() {
       .veste(terno({"#9872B8", "#6C4890", "#523670", "#342048"}))
       .usa("palheta");
 
+  // French gendarme in navy blue so crimson stays 100% exclusive to Lustig
+  EL()["guarda"] = Personagem(personagem("guarda"))
+      .veste(farda({"#5A7DC8", "#34549E", "#243C76", "#16244A"}, "#1E2E58", "#7A9CE0"));
+
   return {.nq = NQ, .clipes = cenas(), .emendas = trocas(), .som = audio::som};
 }

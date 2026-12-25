@@ -45,8 +45,8 @@ inline void cena_A(Quadro& Q, int q) {
       0, 110,
       Op().U(.64).sem(1).fala(3, 108).olhar({{0, nullptr}, {36, V3(.5, 18, 8.0)}, {68, nullptr}}));
   pinta(Q, q, lustig);
-  titulo(Q, q, 48, 104, "FOR SALE!", V3(.05, .6, 2.35), 145, "#FFD23E");
-  exclama(Q, q, {.58, .6, 2.05}, 81, "$", "#FFD23E", 1.15, 28);
+  titulo(Q, q, 48, 104, "FOR SALE!", V3(.05, .6, 2.66), 145, "#FFD23E");
+  exclama(Q, q, {.68, .6, 2.08}, 81, "$", "#FFD23E", 1.30, 28);
 }
 
 // Scene B: Lustig reads newspaper ("barely afford to paint it")
@@ -62,7 +62,7 @@ inline void cena_B(Quadro& Q, int q) {
           .frente([](Canvas& c, const EmCena& s) { papel_mao(c, s.E + V2{-.05, .02}, -10, "#EFE6D2", "#6A5A5E"); })
           .olhar({{90, V3(-.3, .1, 1.0)}, {140, nullptr}}));
   pinta(Q, q, lustig);
-  exclama(Q, q, {.55, .5, 2.05}, 152, "$$$", "#FFD23E", 1.0, 34);
+  exclama(Q, q, {.68, .5, 2.15}, 152, "$", "#FFD23E", 1.40, 34);
 }
 
 // Scene C: Hôtel de Crillon secret meeting — forged papers & "France wants to tear it down"
@@ -78,7 +78,7 @@ inline void cena_C(Quadro& Q, int q) {
           .frente([](Canvas& c, const EmCena& s) { papel_mao(c, s.E + V2{.02, .0}, -6, "#FAF2DC", "#C82A2A"); })
           .olhar({{177, V3(.9, 1.0, 1.3)}}));
 
-  static const Ator d1("d1", V3(.28, 1.48, 0),
+  static const Ator d1("d1", V3(.16, 1.65, 0),
       {{177, G().E(-.40, .86).D(.40, .86).r(-35)},
        {250, G().E(-.52, .45).D(.52, .45).inc(-4).ramp(6)},
        {330, G().E(-.62, -.28).D(.62, -.28).pula(.08).ramp(4)},
@@ -87,7 +87,7 @@ inline void cena_C(Quadro& Q, int q) {
       177, 367,
       Op().U(.59).sem(5).olhar({{177, V3(-.85, 1.0, 1.35)}}));
 
-  static const Ator d2("d2", V3(1.55, 1.30, 0),
+  static const Ator d2("d2", V3(1.66, 1.38, 0),
       {{177, G().E(-.40, .86).D(.40, .86).r(-48)},
        {258, G().E(-.48, .50).D(.48, .50).inc(3).ramp(6)},
        {332, G().E(-.65, -.32).D(.65, -.32).pula(.10).ramp(4)},
@@ -96,7 +96,7 @@ inline void cena_C(Quadro& Q, int q) {
       177, 367,
       Op().U(.59).sem(8).olhar({{177, V3(-.85, 1.0, 1.35)}}));
 
-  static const Ator poisson("poisson", V3(.92, .88, 0),
+  static const Ator poisson("poisson", V3(.94, .80, 0),
       {{177, G().E(-.40, .86).D(.40, .86).r(-42)},
        {264, G().E(-.46, .42).D(.46, .42).inc(-3).ramp(6)},
        {331, G().E(-.66, -.30).D(.66, -.30).pula(.11).ramp(4)},
@@ -106,8 +106,8 @@ inline void cena_C(Quadro& Q, int q) {
       Op().U(.62).sem(11).olhar({{177, V3(-.85, 1.0, 1.35)}}));
 
   pinta(Q, q, d1, d2, poisson, lustig);
-  titulo(Q, q, 314, 358, "SECRET!", V3(-.15, 1.0, 2.38), 130, "#FFFFFF");
-  exclama(Q, q, {.92, .88, 2.08}, 331, "!", "#E8322E", 1.15, 28);
+  titulo(Q, q, 314, 358, "SECRET!", V3(-.52, 1.0, 2.75), 122, "#FFFFFF");
+  exclama(Q, q, {1.12, .80, 2.18}, 331, "!", "#E8322E", 1.20, 28);
 }
 
 // Scene D: Close-up — André Poisson doubts the story
@@ -152,8 +152,8 @@ inline void cena_E(Quadro& Q, int q) {
       Op().U(.62).sem(25).olhar({{449, V3(-.05, 1.35, .55)}, {502, V3(-.78, 1.05, 1.35)}}));
 
   pinta(Q, q, lustig, poisson);
-  moedas(Q, q, 476, V3(-.05, 1.32, .35), V3(-.05, 1.32, .95), 9, 3, 24, .35, .062, 3);
-  titulo(Q, q, 495, 528, "BRIBE!", V3(.0, 1.05, 2.28), 140, "#FFD23E");
+  moedas(Q, q, 476, V3(-.02, 1.28, .50), V3(-.52, 1.05, 1.05), 9, 3, 24, .45, .062, 3);
+  titulo(Q, q, 495, 528, "BRIBE!", V3(.0, 1.05, 2.38), 140, "#FFD23E");
 }
 
 // Scene F: Golden sunset — Poisson pays, Lustig grabs cash sack and sprints off right!
@@ -173,7 +173,7 @@ inline void cena_F(Quadro& Q, int q) {
       {{513, "esperto"}, {558, "feliz"}, {576, "orgulho"}},
       513, 615,
       Op().U(.62).sem(33)
-          .frente([](Canvas& c, const EmCena& s) { saco(c, s.D.x + .05, s.D.y + .18, .92, -12, "$"); })
+          .frente([](Canvas& c, const EmCena& s) { saco(c, s.D.x + .05, s.D.y + .06, .95, -14, "$"); })
           .olhar({{513, V3(-.75, .72, 1.3)}, {572, V3(4.5, .9, 1.3)}}));
 
   pinta(Q, q, poisson, lustig);
@@ -217,6 +217,6 @@ inline void cena_H(Quadro& Q, int q) {
       Op().U(.65).sem(44).olhar({{677, V3(.0, .62, 1.3)}, {716, nullptr}}));
 
   pinta(Q, q, lustig);
-  titulo(Q, q, 742, 784, "FOR SALE!", V3(.0, .62, 2.40), 155, "#FFD23E");
-  confete(Q, q, 747, V3(.0, .62, 2.15), 55, {2.4, 1.4}, 2.1, 7, 45);
+  titulo(Q, q, 742, 784, "FOR SALE!", V3(.0, .62, 2.74), 152, "#FFD23E");
+  confete(Q, q, 747, V3(.0, .62, 1.90), 55, {2.8, 1.4}, 1.9, 7, 45);
 }
