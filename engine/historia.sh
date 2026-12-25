@@ -12,7 +12,7 @@
 # Para deixar o computador livre: NUCLEOS=6 historia.sh final PASTA
 # O render continua de onde parou: se cair, e so rodar de novo.
 set -e
-A=$(cd "$(dirname "$0")" && pwd); CXX=${CXX:-c++}; OP="-std=c++20 -O3 -ffp-contract=fast -fno-math-errno -pthread"
+A=$(cd "$(dirname "$0")" && pwd); CXX=${CXX:-c++}; OP="-std=c++20 -O3 -ffp-contract=fast -fno-math-errno -pthread ${CXXFLAGS:-}"
 morre() { echo "ERRO: $1" >&2; exit 1; }
 compilador() { command -v "$CXX" >/dev/null 2>&1 && echo 'int main(){struct{int a;}b{.a=0};return b.a;}' | "$CXX" -std=c++20 -x c++ - -o /dev/null 2>/dev/null; }
 case "${1:-}" in
