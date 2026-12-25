@@ -299,7 +299,7 @@ inline void registra_elenco_kerala() {
   // 4. Audit Committee Lead (Hero guide — ruby-crimson Nehru jacket) — native skill limbs/hands via pano(ch)
   {
     Personagem p = personagem("dumont");
-    p.cab = "#2E2220"; p.cab2 = "#1C1412"; p.topo = -.268;
+    p.cab = "#2E2220"; p.cab2 = "#1C1412"; p.topo = -.268; p.cabr = 0; p.caby = 1;
     p = p.comBigode("#2A1E1C", .96, "guidao");
     p.roupa = roupa_insp();
     p.chapeu = "";
@@ -332,7 +332,7 @@ inline void registra_elenco_kerala() {
   // 7. CAG Auditor (sky-blue shirt + wire-rim glasses) — native skill limbs/hands via pano(ch)
   {
     Personagem p = personagem("juiz2");
-    p.cab = "#46424C"; p.cab2 = "#28242E"; p.topo = -.268; p.bigCor = "";
+    p.cab = "#46424C"; p.cab2 = "#28242E"; p.topo = -.268; p.cabr = 0; p.caby = 1; p.bigCor = "";
     p.roupa = roupa_auditor();
     p.chapeu = "oculos_auditor";
     p.manga = ""; p.calca = "";
