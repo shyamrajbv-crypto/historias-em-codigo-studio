@@ -208,7 +208,9 @@ jobs:
           fi
           VIDEO=$(ls "${{ inputs.story }}"/*.mp4 | head -n 1)
           echo "Built: $VIDEO"
-          ffmpeg -y -loglevel error -i "$VIDEO" -vf "fps=0.5,scale=270:480,tile=4x4" -frames:v 1 "${{ inputs.story }}/sheet.jpg"
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VIDEO")
+          FPS_S=$(python3 -c "print(f'{16/max(1.0, float(\"$DUR\")):.4f}')")
+          ffmpeg -y -loglevel error -i "$VIDEO" -vf "fps=${FPS_S},scale=270:480,tile=4x4" -frames:v 1 "${{ inputs.story }}/sheet.jpg"
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$VIDEO"
       - name: Upload final video & sheet
         uses: actions/upload-artifact@v4

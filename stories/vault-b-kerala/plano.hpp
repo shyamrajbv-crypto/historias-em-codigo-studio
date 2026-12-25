@@ -81,7 +81,7 @@ inline vector<Emenda> trocas() {
     {"F", "G",  994,  1,  0, "coluna"},
     {"G", "H", 1080, -1,  0, "caixotes"},
     {"H", "I", 1296,  0, -1, "viga"},
-    {"I", "J", 1576,  1,  0, "tijolo"},
+    {"I", "J", 1576,  0,  1, "tijolo"},
     {"J", "K", 1834, -1,  0, "cortina"},
     {"K", "L", 2018,  1,  0, "coluna"},
     {"L", "M", 2346, -1,  0, "cortina"},
