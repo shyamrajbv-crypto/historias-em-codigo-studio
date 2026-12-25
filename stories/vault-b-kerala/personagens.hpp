@@ -66,7 +66,7 @@ inline void cena_E(Quadro& Q, int q) {
       590, 836, Op().U(.63).sem(11).fala(603, 819)
           .frente([](Canvas& c, const EmCena& s) { papel_doc(c, s.E + V2{.02, .0}, -6, "#1E9880"); })
           .olhar({{590, V3(.78, .98, 1.35)}}));
-  static const Ator juiz("juiz", V3(.80, .98, 0),
+  static const Ator juiz("juiz_in", V3(.80, .98, 0),
       {{590, G().E(-.42, .85).D(.42, .85).r(-40)},
        {705, G().E(-.48, .42).D(.68, -.18).inc(-4).ramp(6)}},
       {{590, "calmo"}, {706, "foco"}, {775, "esperto"}},
@@ -166,21 +166,26 @@ inline void cena_J(Quadro& Q, int q) {
   exclama(Q, q, {-1.02, 1.35, 2.15}, 1656, "!", "#E8322E", 1.25, 34);
 }
 
-// Scene K: Royal family & priests strongly oppose opening Vault B
+// Scene K: Royal family & Temple Priest strongly oppose opening Vault B
 inline void cena_K(Quadro& Q, int q) {
-  static const Ator rei("rei", V3(-.72, .95, 0),
+  static const Ator rei("rei", V3(-.95, .95, 0),
       {{1824, G().E(-.42, .80).D(.42, .80).r(28)},
        {1885, G().E(-.68, -.35).D(.68, -.35).inc(5).ramp(5)},
        {1955, G().E(-.56, .18).D(.78, -.42).inc(-4).ramp(6)}},
       {{1824, "foco"}, {1885, "bravo"}, {1955, "ordem"}},
-      1824, 2028, Op().U(.64).sem(49).olhar({{1824, V3(.75, .95, 1.35)}}));
-  static const Ator insp("insp", V3(.78, .98, 0),
+      1824, 2028, Op().U(.63).sem(49).olhar({{1824, V3(.95, .98, 1.35)}}));
+  static const Ator priest("priest", V3(-.05, 1.18, 0),
+      {{1824, G().E(-.42, .82).D(.42, .82).r(18)},
+       {1890, G().E(-.62, -.28).D(.62, -.28).ramp(5)}},
+      {{1824, "foco"}, {1892, "ordem"}},
+      1824, 2028, Op().U(.62).sem(51).olhar({{1824, V3(.95, .98, 1.35)}}));
+  static const Ator insp("insp", V3(.98, .98, 0),
       {{1824, G().E(-.42, .84).D(.42, .84).r(-32)},
        {1895, G().E(-.56, .15).D(.56, .15).ag(.06).ramp(5)}},
       {{1824, "duvida"}, {1895, "susto"}, {1960, "calmo"}},
-      1824, 2028, Op().U(.62).sem(52).olhar({{1824, V3(-.72, .95, 1.35)}}));
-  pinta(Q, q, rei, insp);
-  titulo(Q, q, 1898, 1995, "DO NOT OPEN", V3(.0, .95, 2.78), 118, "#E8322E");
+      1824, 2028, Op().U(.62).sem(52).olhar({{1824, V3(-.45, .95, 1.35)}}));
+  pinta(Q, q, priest, rei, insp);
+  titulo(Q, q, 1898, 1995, "DO NOT OPEN", V3(.0, .95, 2.86), 118, "#E8322E");
 }
 
 // Scene L: Audit records reveal 1990 & 2002 access with zero catastrophe!
@@ -200,7 +205,7 @@ inline void cena_L(Quadro& Q, int q) {
 
 // Scene M: 2020 Supreme Court ruling — royal family manages, Vault B stays restricted
 inline void cena_M(Quadro& Q, int q) {
-  static const Ator juiz("juiz", V3(.0, .92, 0),
+  static const Ator juiz("juiz_in", V3(.0, .92, 0),
       {{2336, G().E(-.42, .85).D(.42, .85)},
        {2385, G().E(-.48, .35).D(.72, -.55).inc(4).ramp(5)},
        {2415, G().E(-.48, .35).D(.62, .18).inc(0).ramp(4)}},
