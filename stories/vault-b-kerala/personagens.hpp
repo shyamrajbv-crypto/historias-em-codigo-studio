@@ -95,14 +95,14 @@ inline void cena_F(Quadro& Q, int q) {
 inline void cena_G(Quadro& Q, int q) {
   static const Ator insp("insp", V3(-.78, .95, 0),
       {{984, G().E(-.46, .62).D(.58, .15).r(26)},
-       {1030, G().E(-.68, -.35).D(.68, -.35).pula(.12).ramp(4)},
-       {1042, G().pula(0).ag(.08)}},
+       {1030, G().E(-.68, -.35).D(.68, -.35).ag(.12).ramp(4)},
+       {1042, G().ag(0)}},
       {{984, "foco"}, {1026, "susto"}, {1046, "uau"}},
       984, 1090, Op().U(.63).sem(25).olhar({{984, V3(.0, 2.0, .85)}}));
   static const Ator guarda("guarda", V3(.82, 1.02, 0),
       {{984, G().E(-.44, .75).D(.44, .75).r(-28)},
-       {1032, G().E(-.70, -.38).D(.70, -.38).pula(.13).ramp(4)},
-       {1044, G().pula(0).ag(.08)}},
+       {1032, G().E(-.70, -.38).D(.70, -.38).ag(.12).ramp(4)},
+       {1044, G().ag(0)}},
       {{984, "neutro"}, {1028, "susto"}, {1048, "uau"}},
       984, 1090, Op().U(.61).sem(28).olhar({{984, V3(.0, 2.0, .85)}}));
   pinta(Q, q, insp, guarda);
@@ -116,8 +116,8 @@ inline void cena_H(Quadro& Q, int q) {
   static const Ator insp("insp", V3(-1.05, .92, 0),
       {{1070, G().E(-.65, -.35).D(.65, -.35).r(32)},
        {1160, G().E(-.52, .25).D(.78, -.48).inc(5).ramp(6)},
-       {1230, G().E(-.68, -.48).D(.68, -.48).pula(.08).ramp(5)},
-       {1242, G().pula(0)}},
+       {1230, G().E(-.68, -.48).D(.68, -.48).ag(.08).ramp(5)},
+       {1242, G().ag(0)}},
       {{1070, "uau"}, {1155, "feliz"}, {1230, "orgulho"}},
       1070, 1306, Op().U(.62).sem(31).olhar({{1070, V3(0, 2.15, 1.3)}}));
   static const Ator auditor("auditor", V3(1.12, .98, 0),
@@ -138,15 +138,15 @@ inline void cena_H(Quadro& Q, int q) {
 inline void cena_I(Quadro& Q, int q) {
   static const Ator insp("insp", V3(-.75, .82, 0),
       {{1286, G().E(-.62, -.35).D(.62, -.35).r(14)},
-       {1385, G().E(-.72, -.62).D(.72, -.62).pula(.14).ramp(4)},
-       {1398, G().pula(0).ag(0)},
+       {1385, G().E(-.72, -.62).D(.72, -.62).ag(.10).ramp(4)},
+       {1398, G().ag(0)},
        {1495, G().E(-.56, .25).D(.76, -.52).inc(4).ramp(6)}},
       {{1286, "uau"}, {1385, "feliz"}, {1495, "orgulho"}},
       1286, 1586, Op().U(.63).sem(38));
   static const Ator sundar("sundar", V3(.75, .82, 0),
       {{1286, G().E(-.42, .85).D(.42, .85).r(-14)},
-       {1388, G().E(-.68, -.55).D(.68, -.55).pula(.12).ramp(5)},
-       {1400, G().pula(0).ag(0)}},
+       {1388, G().E(-.68, -.55).D(.68, -.55).ag(.10).ramp(5)},
+       {1400, G().ag(0)}},
       {{1286, "sorri"}, {1388, "uau"}, {1495, "feliz"}},
       1286, 1586, Op().U(.63).sem(41));
   pinta(Q, q, insp, sundar);
