@@ -601,14 +601,14 @@ inline void lugar_G(Mundo& m) {
   bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, 1.05);
   // Bright warm ceiling bounce panels so mirror-metallic gold reflects dazzling highlights (never dark grey!)
   auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
-  m.caixa({5.2, 1.4, .08}, {0, 1.8, 5.05}, refl, {.bis = 0});
-  m.caixa({.8, 3.2, .08}, {-2.8, 2.0, 4.95}, refl, {.bis = 0});
-  m.caixa({.8, 3.2, .08}, {2.8, 2.0, 4.95}, refl, {.bis = 0});
+  m.caixa({5.2, 1.2, .08}, {0, .4, 5.05}, refl, {.bis = 0});
+  m.caixa({.8, 2.8, .08}, {-3.2, .4, 4.95}, refl, {.bis = 0});
+  m.caixa({.8, 2.8, .08}, {3.2, .4, 4.95}, refl, {.bis = 0});
   // Tight-radius key lights produce sharp GGX white-gold specular glints!
   m.luz({0, 1.15, 2.35}, 240, "#FFF2C4", .28, true);
   m.luz({-2.0, 1.15, 2.25}, 185, "#FFE498", .26, false);
   m.luz({2.0, 1.15, 2.25}, 185, "#FFE498", .26, false);
-  m.luz({0, 2.8, 3.8}, 220, "#FFD880", 2.5, false);
+  m.luz({0, 2.8, 3.8}, 105, "#FFD880", 2.5, false);
   nilavilakku(m, {-2.15, .35, 0}, 1.05, true);
   nilavilakku(m, {2.15, .35, 0}, 1.05, true);
 }
@@ -617,15 +617,15 @@ inline void lugar_H(Mundo& m) {
   cripta(m, true);
   tesouro_vault_a(m, true);
   auto refl = uma_vez("refl_ouro", [] { return mat("#FFF0B8", {.emi = 2.6, .cor_emi = "#FFE088"}); });
-  m.caixa({5.6, 1.6, .08}, {0, 1.8, 5.05}, refl, {.bis = 0});
-  m.caixa({.9, 3.6, .08}, {-2.8, 2.0, 4.95}, refl, {.bis = 0});
-  m.caixa({.9, 3.6, .08}, {2.8, 2.0, 4.95}, refl, {.bis = 0});
+  m.caixa({5.6, 1.3, .08}, {0, .4, 5.05}, refl, {.bis = 0});
+  m.caixa({.9, 3.0, .08}, {-3.2, .4, 4.95}, refl, {.bis = 0});
+  m.caixa({.9, 3.0, .08}, {3.2, .4, 4.95}, refl, {.bis = 0});
   // Sharp specular grazing lights for mirror-real 24K gold glare!
   m.luz({-.6, 1.0, 2.45}, 280, "#FFF4CC", .25, true);
   m.luz({.8, 1.1, 2.35}, 260, "#FFF0BE", .25, false);
   m.luz({-2.2, 1.2, 2.35}, 210, "#FFE090", .28, false);
   m.luz({2.2, 1.2, 2.35}, 210, "#FFE090", .28, false);
-  m.luz({0, 2.8, 3.8}, 240, "#FFD880", 2.5, false);
+  m.luz({0, 2.8, 3.8}, 115, "#FFD880", 2.5, false);
   nilavilakku(m, {-2.25, .35, 0}, 1.05, true);
   nilavilakku(m, {2.25, .35, 0}, 1.05, true);
 }
