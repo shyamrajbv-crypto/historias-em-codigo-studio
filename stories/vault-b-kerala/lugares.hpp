@@ -545,50 +545,50 @@ inline void monte_ouro(Mundo& m, V3 p, double r = 1.15, double h = .95, int seed
 
 inline void tesouro_vault_a(Mundo& m, bool com_idolo = true) {
   auto ou = OURO_TEMPLO();
-  // Massive continuous golden coin mounds filling back wall & BOTH flanks of the chamber!
-  monte_ouro(m, {0, 2.75, 0}, 2.25, 1.48, 1);
-  monte_ouro(m, {-2.15, 2.35, 0}, 1.65, 1.25, 2);
-  monte_ouro(m, {2.15, 2.35, 0}, 1.65, 1.25, 3);
-  monte_ouro(m, {-2.45, 1.15, 0}, 1.25, .82, 4);
-  monte_ouro(m, {2.45, 1.15, 0}, 1.25, .82, 5);
-  monte_ouro(m, {-.85, 1.95, 0}, .95, .62, 6);
-  monte_ouro(m, {.85, 1.95, 0}, .95, .62, 7);
+  // Massive continuous golden coin mounds filling back wall & BOTH flanks (kept behind character feet y <= 1.0!)
+  monte_ouro(m, {0, 3.25, 0}, 1.95, 1.55, 1);
+  monte_ouro(m, {-2.35, 2.75, 0}, 1.55, 1.28, 2);
+  monte_ouro(m, {2.35, 2.75, 0}, 1.55, 1.28, 3);
+  monte_ouro(m, {-2.75, 1.45, 0}, 1.15, .85, 4);
+  monte_ouro(m, {2.75, 1.45, 0}, 1.15, .85, 5);
+  monte_ouro(m, {-1.15, 2.45, 0}, .92, .68, 6);
+  monte_ouro(m, {1.15, 2.45, 0}, .92, .68, 7);
 
   // Towering stacked gold bullion ingot pyramids filling left, right & rear!
-  pilha_lingotes(m, {-1.85, 1.55, 0}, 5, .25, 1.15);
-  pilha_lingotes(m, {1.85, 1.55, 0}, 5, -.25, 1.15);
-  pilha_lingotes(m, {-2.55, 2.55, .65}, 4, .18, 1.10);
-  pilha_lingotes(m, {2.55, 2.55, .65}, 4, -.18, 1.10);
-  pilha_lingotes(m, {-1.22, .62, 0}, 3, .40, 1.05);
-  pilha_lingotes(m, {1.25, .60, 0}, 3, -.35, 1.05);
+  pilha_lingotes(m, {-2.15, 1.65, 0}, 5, .25, 1.15);
+  pilha_lingotes(m, {2.15, 1.65, 0}, 5, -.25, 1.15);
+  pilha_lingotes(m, {-2.65, 2.85, .65}, 4, .18, 1.10);
+  pilha_lingotes(m, {2.65, 2.85, .65}, 4, -.18, 1.10);
+  pilha_lingotes(m, {-1.88, .68, 0}, 3, .40, 1.05);
+  pilha_lingotes(m, {1.88, .68, 0}, 3, -.35, 1.05);
 
-  // 5 ornate open treasure chests overflowing across the chamber!
-  bau(m, {-2.05, 1.85, .38}, .35, [](double) { return -1.68; }, .92);
-  bau(m, {2.05, 1.85, .38}, -.35, [](double) { return -1.68; }, .92);
-  bau(m, {-.95, 2.75, .52}, .18, [](double) { return -1.65; }, .96);
-  bau(m, {.95, 2.75, .52}, -.18, [](double) { return -1.65; }, .96);
+  // 4 ornate open treasure chests overflowing across the chamber!
+  bau(m, {-2.15, 2.15, .38}, .35, [](double) { return -1.68; }, .92);
+  bau(m, {2.15, 2.15, .38}, -.35, [](double) { return -1.68; }, .92);
+  bau(m, {-1.05, 3.05, .52}, .18, [](double) { return -1.65; }, .96);
+  bau(m, {1.05, 3.05, .52}, -.18, [](double) { return -1.65; }, .96);
 
   // Gleaming golden kalasam vessels & crowns perched on top of the mounds
-  for (V3 k : {V3(-1.35, 2.2, 1.05), V3(1.35, 2.2, 1.05), V3(-2.35, 1.55, .75), V3(2.35, 1.55, .75)}) {
+  for (V3 k : {V3(-1.45, 2.55, 1.05), V3(1.45, 2.55, 1.05), V3(-2.55, 1.85, .75), V3(2.55, 1.85, .75)}) {
     m.torno({{.16, 0}, {.22, .16}, {.10, .38}, {.14, .48}, {.04, .68}, {.01, .82}}, k, ou, {.n = 16});
   }
 
-  // Huge coin stacks blanketing the foreground & mid-floor!
-  moedas(m, {-.55, 1.45, 0}, {{0, 0, 22}, {.16, .04, 18}, {-.14, .06, 16}, {.08, -.14, 14}, {.28, -.06, 12}}, 1.85);
-  moedas(m, {.62, 1.42, 0}, {{0, 0, 20}, {.18, -.04, 16}, {-.16, .05, 18}, {-.05, -.14, 15}, {.26, .08, 13}}, 1.85);
-  moedas(m, {-1.62, .25, 0}, {{0, 0, 18}, {.14, .05, 14}, {-.12, .04, 12}}, 1.80);
-  moedas(m, {1.62, .22, 0}, {{0, 0, 19}, {.16, -.03, 15}, {-.14, .06, 13}}, 1.80);
-  moedas(m, {0, .15, 0}, {{0, 0, 12}, {.14, .04, 9}, {-.15, -.02, 10}}, 1.70);
+  // Dense coin stacks along side flanks & behind feet
+  moedas(m, {-.52, 1.55, 0}, {{0, 0, 22}, {.16, .04, 18}, {-.14, .06, 16}, {.08, -.14, 14}, {.28, -.06, 12}}, 1.85);
+  moedas(m, {.58, 1.55, 0}, {{0, 0, 20}, {.18, -.04, 16}, {-.16, .05, 18}, {-.05, -.14, 15}, {.26, .08, 13}}, 1.85);
+  moedas(m, {-1.85, .15, 0}, {{0, 0, 18}, {.14, .05, 14}, {-.12, .04, 12}}, 1.80);
+  moedas(m, {1.85, .15, 0}, {{0, 0, 19}, {.16, -.03, 15}, {-.14, .06, 13}}, 1.80);
+  moedas(m, {0, .05, 0}, {{0, 0, 12}, {.14, .04, 9}, {-.15, -.02, 10}}, 1.70);
 
   if (com_idolo) {
-    idolo_ouro(m, {0, 2.25, .62}, 1.32);
+    idolo_ouro(m, {0, 2.65, .68}, 1.32);
   }
 }
 
 inline void lugar_G(Mundo& m) {
   cripta(m, true);
   tesouro_vault_a(m, false);
-  bau(m, {0, 2.05, .36}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, 1.05);
+  bau(m, {0, 2.45, .36}, 0, [](double q) { return -1.72 * suav((q - 1015) / 16); }, 1.05);
   m.luz({0, 1.2, 1.85}, 380, "#FFE468", 13.0, true);
   m.luz({-2.2, 1.0, 2.0}, 220, "#FFD878", 11.0, false);
   m.luz({2.2, 1.0, 2.0}, 220, "#FFD878", 11.0, false);
