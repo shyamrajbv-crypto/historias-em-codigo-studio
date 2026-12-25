@@ -216,7 +216,7 @@ inline void thookuvilakku(Mundo& m, V3 topo, double corda = 1.35, double s = 1, 
   };
   auto br = LATAO_LAMP();
   auto ch = uma_vez("chama_lamp", [] { return mat("#FFE87C", {.emi = 3.2, .cor_emi = "#FFB830"}); });
-  m.cil(.022, corda, {0, 0, -corda / 2}, mat("#2E2428", {.met = .75, .rug = .45}), {.pai = v, .n = 10});
+  m.cil(.022, corda, {0, 0, -corda / 2}, mat("#2E2428", {.rug = .45, .met = .75}), {.pai = v, .n = 10});
   double z0 = -corda;
   m.torno({{.34, z0 - .05}, {.42, z0 + .02}, {.36, z0 + .08}, {.14, z0 + .12}, {.08, z0 + .28}, {.01, z0 + .34}}, {}, br, {.pai = v, .n = 20});
   for (int k = 0; k < 6; k++) {
@@ -419,7 +419,7 @@ inline void vila_kerala(Mundo& m, V3 p, double w = 6.5, double d = 4.6, double h
 
 // ---------- Hanging Iron Chains (vault atmosphere) ----------
 inline void corrente_teto(Mundo& m, V3 p, double h = 1.8) {
-  auto fe = mat("#3A3C4C", {.met = .78, .rug = .42});
+  auto fe = mat("#3A3C4C", {.rug = .42, .met = .78});
   m.cil(.025, h, {p.x, p.y, p.z - h / 2}, fe, {.n = 8});
   m.torno({{.10, -.12}, {.12, 0}, {.05, .10}}, {p.x, p.y, p.z - h}, fe, {.n = 12});
 }
@@ -589,7 +589,7 @@ inline void porto_travancore(Mundo& m) {
   // Crates & stacked black-pepper spice sacks
   caixote(m, {-1.35, 2.0, 0}, {.76, .54, .50}, .15);
   m.caixa({.62, .45, .42}, {-2.05, 1.85, .21}, saco_t, {.bis = .14});
-  m.caixa({.58, .44, .38}, {-2.02, 1.85, .58}, saco_t, {.bis = .14, .r = {0, 0, .25}});
+  m.caixa({.58, .44, .38}, {-2.02, 1.85, .58}, saco_t, {.r = {0, 0, .25}, .bis = .14});
   barril(m, {1.15, 2.2, 0}, nullptr, 1.12);
   barril(m, {-.45, 2.5, 0}, nullptr, 1.05);
   moedas(m, {1.15, -.92, 0}, {{0, 0, 12}, {.14, .03, 9}, {-.10, .05, 8}}, 1.65);
@@ -801,7 +801,7 @@ inline void arquivo_cag(Mundo& m) {
   m.caixa({2.1, .95, .10}, {-1.45, 2.05, .82}, mg, {.bis = .02});
   for (double dx : {-2.3, -.6}) m.caixa({.14, .75, .80}, {dx, 2.05, .40}, mg, {.bis = .02});
   m.torno({{.14, 0}, {.05, .08}, {.04, .34}, {.18, .44}, {.02, .50}}, {-1.85, 2.05, .87}, mat("#1C8C54", {.emi = .85, .cor_emi = "#44E890"}), {.n = 16});
-  m.caixa({.54, .38, .08}, {-1.15, 2.0, .90}, mat("#F4EAD2", {.rug = .75}), {.bis = .01, .r = {0, 0, .18}});
+  m.caixa({.54, .38, .08}, {-1.15, 2.0, .90}, mat("#F4EAD2", {.rug = .75}), {.r = {0, 0, .18}, .bis = .01});
   m.luz({-1.6, 1.5, 1.6}, 135, "#FFE6A8", 5.5, true);
   m.luz({0, .4, 3.8}, 115, "#C8DCFF", 11, false);
 }
