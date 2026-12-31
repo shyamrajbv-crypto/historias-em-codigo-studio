@@ -1,0 +1,277 @@
+name: Render Historias em Codigo
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: "Story folder relative to repo root"
+        required: true
+        default: "stories/eiffel-scam"
+      mode:
+        description: "prova | rascunho | final"
+        required: true
+        default: "prova"
+      prova_frames:
+        description: "Frames for prova mode (e.g. A:52 B:150 C:332)"
+        required: false
+        default: "A:52 B:152 C:332 D:426 E:498 F:560 G:638 H:750"
+      raios:
+        description: "Optional ray multiplier for final mode (0 = default 4)"
+        required: false
+        default: "0"
+      reuse_run_id:
+        description: "Optional previous run ID to reuse already-rendered frames & audio for assembly"
+        required: false
+        default: ""
+      workers:
+        description: "Target parallel render workers (0 = 1 per scene; max 20 for free public repos)"
+        required: false
+        default: "20"
+
+env:
+  CXX: clang++
+  CXXFLAGS: "-stdlib=libc++"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  # Fast proof contact sheet + camera check
+  prova:
+    if: inputs.mode == 'prova' && inputs.reuse_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang++, ffmpeg, and webp tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg webp
+      - name: Pre-decode wipe webp assets to PNG (avoids Ubuntu ffmpeg VP8X+ALPH bug)
+        run: |
+          find engine/passa -name '*.webp' -print0 | xargs -0 -P 4 -I{} sh -c 'dwebp -quiet "$1" -o "${1%.webp}.png"' _ {}
+      - name: Verify engine and measure camera
+        run: |
+          chmod +x engine/historia.sh
+          engine/historia.sh verificar
+          engine/historia.sh medir "${{ inputs.story }}"
+      - name: Render proof frames
+        run: |
+          engine/historia.sh prova "${{ inputs.story }}" ${{ inputs.prova_frames }}
+      - name: Upload proof artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prova-${{ github.run_number }}
+          path: |
+            ${{ inputs.story }}/prova.jpg
+            ${{ inputs.story }}/_obra/erro.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Discover scenes declared in plano.hpp and build audio mix once
+  prepare:
+    if: inputs.mode != 'prova' && inputs.reuse_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      scenes: ${{ steps.list.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang++ and ffmpeg
+        timeout-minutes: 4
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && \
+            sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg && break
+            echo "apt-get retry $i failed, retrying..."
+            sleep 5
+          done
+      - id: list
+        name: Detect scenes & build balanced worker chunks
+        env:
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, pathlib
+          txt = pathlib.Path("${{ inputs.story }}/plano.hpp").read_text(encoding="utf-8")
+          matches = re.findall(r'\.nome\s*=\s*"([^"]+)"\s*,\s*\.q0\s*=\s*(\d+)\s*,\s*\.q1\s*=\s*(\d+)', txt)
+          if not matches:
+              raise SystemExit("No scenes matched in plano.hpp")
+          target = int(os.environ.get("WORKERS") or "20")
+          if target < len(matches):
+              target = len(matches)
+          if target > 20:
+              target = 20
+          items = [{"scene": n, "q0": int(a), "q1": int(b), "parts": 1} for n, a, b in matches]
+          # Greedy load-balancing: repeatedly split the chunk with the most frames per worker
+          while sum(it["parts"] for it in items) < target:
+              best = max(items, key=lambda it: (it["q1"] - it["q0"] + 1) / it["parts"])
+              if (best["q1"] - best["q0"] + 1) // (best["parts"] + 1) < 40:
+                  break
+              best["parts"] += 1
+          chunks = []
+          for it in items:
+              n, a, b, p = it["scene"], it["q0"], it["q1"], it["parts"]
+              total = b - a + 1
+              for i in range(p):
+                  s = a + (total * i) // p
+                  e = a + (total * (i + 1)) // p - 1
+                  label = f"{n}_{i+1}" if p > 1 else n
+                  chunks.append({"scene": n, "start": str(s), "end": str(e), "label": label})
+          print(f"Created {len(chunks)} balanced workers across {len(items)} scenes:")
+          for c in chunks:
+              nf = int(c["end"]) - int(c["start"]) + 1
+              print(f"  {c['label']:4s}: {c['scene']} [{c['start']}..{c['end']}] ({nf} frames)")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"scenes={json.dumps(chunks)}\n")
+          PY
+      - name: Check camera & synthesize audio mix
+        env:
+          MUSIC_LUFS: "-29.5"
+        run: |
+          chmod +x engine/historia.sh
+          engine/historia.sh medir "${{ inputs.story }}"
+          if [ -f "${{ inputs.story }}/som/mix.wav" ]; then
+            echo "Using pre-built master audio: ${{ inputs.story }}/som/mix.wav"
+          else
+            engine/historia.sh som "${{ inputs.story }}"
+          fi
+      - name: Upload audio mix
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ github.run_number }}
+          path: ${{ inputs.story }}/som/mix.wav
+          retention-days: 7
+
+  # Parallel chunk rendering across up to 20 GitHub Actions runners!
+  render-scene:
+    needs: prepare
+    if: inputs.mode != 'prova' && inputs.reuse_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.prepare.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang++ and ffmpeg
+        timeout-minutes: 4
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && \
+            sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg && break
+            echo "apt-get retry $i failed, retrying..."
+            sleep 5
+          done
+      - name: Render ${{ matrix.chunk.label }} (${{ matrix.chunk.scene }} ${{ matrix.chunk.start }}..${{ matrix.chunk.end }}, ${{ inputs.mode }})
+        env:
+          ONLY_SCENE: ${{ matrix.chunk.scene }}
+          FRAME_START: ${{ matrix.chunk.start }}
+          FRAME_END: ${{ matrix.chunk.end }}
+        run: |
+          chmod +x engine/historia.sh
+          if [ "${{ inputs.mode }}" = "final" ] && [ "${{ inputs.raios }}" != "0" ]; then
+            engine/historia.sh final "${{ inputs.story }}" --raios "${{ inputs.raios }}"
+          else
+            engine/historia.sh "${{ inputs.mode }}" "${{ inputs.story }}"
+          fi
+      - name: Upload chunk ${{ matrix.chunk.label }} frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk.label }}-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}/${{ matrix.chunk.scene }}/**
+          retention-days: 7
+
+  # Assemble all parallel scene frames + audio + captions into final MP4 + contact sheet
+  assemble:
+    needs: [prepare, render-scene]
+    if: |
+      always() && inputs.mode != 'prova' && (
+        (inputs.reuse_run_id != '') ||
+        (needs.prepare.result == 'success' && needs.render-scene.result == 'success')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang++, ffmpeg, and webp tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends clang libc++-dev libc++abi-dev ffmpeg webp
+      - name: Pre-decode wipe webp assets to PNG (avoids Ubuntu ffmpeg VP8X+ALPH bug)
+        run: |
+          find engine/passa -name '*.webp' -print0 | xargs -0 -P 4 -I{} sh -c 'dwebp -quiet "$1" -o "${1%.webp}.png"' _ {}
+      - name: Download audio mix (current run)
+        if: inputs.reuse_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          name: audio-${{ github.run_number }}
+          path: ${{ inputs.story }}/som
+      - name: Download all rendered scene frames (current run)
+        if: inputs.reuse_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*-${{ github.run_number }}
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}
+          merge-multiple: false
+      - name: Download audio mix (reused run)
+        if: inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.reuse_run_id }}
+          pattern: audio-*
+          path: ${{ inputs.story }}/som
+          merge-multiple: true
+      - name: Download all rendered scene frames (reused run)
+        if: inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.reuse_run_id }}
+          pattern: frames-*
+          path: ${{ inputs.story }}/_obra/${{ inputs.mode }}
+          merge-multiple: false
+      - name: Organize downloaded frame folders
+        run: |
+          set -e
+          BASE="${{ inputs.story }}/_obra/${{ inputs.mode }}"
+          for d in "$BASE"/frames-*; do
+            [ -d "$d" ] || continue
+            name=$(basename "$d" | sed -E 's/^frames-(.+)-[0-9]+$/\1/' | sed -E 's/_[0-9]+$//')
+            mkdir -p "$BASE/$name"
+            mv "$d"/* "$BASE/$name"/
+            rm -rf "$d"
+          done
+          ls -la "$BASE"
+          for s in "$BASE"/*; do
+            [ -d "$s" ] || continue
+            echo "  $(basename "$s"): $(ls "$s" | wc -l) frames"
+          done
+      - name: Assemble MP4 and contact sheet
+        env:
+          ONLY_SCENE: ASSEMBLE
+        run: |
+          chmod +x engine/historia.sh
+          if [ "${{ inputs.mode }}" = "final" ] && [ "${{ inputs.raios }}" != "0" ]; then
+            engine/historia.sh final "${{ inputs.story }}" --raios "${{ inputs.raios }}"
+          else
+            engine/historia.sh "${{ inputs.mode }}" "${{ inputs.story }}"
+          fi
+          VIDEO=$(ls "${{ inputs.story }}"/*.mp4 | head -n 1)
+          echo "Built: $VIDEO"
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VIDEO")
+          FPS_S=$(python3 -c "print(f'{16/max(1.0, float(\"$DUR\")):.4f}')")
+          ffmpeg -y -loglevel error -i "$VIDEO" -vf "fps=${FPS_S},scale=270:480,tile=4x4" -frames:v 1 "${{ inputs.story }}/sheet.jpg"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 "$VIDEO"
+      - name: Upload final video & sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.mode }}-${{ github.run_number }}
+          path: |
+            ${{ inputs.story }}/*.mp4
+            ${{ inputs.story }}/sheet.jpg
+            ${{ inputs.story }}/som/mix.wav
+          retention-days: 14
